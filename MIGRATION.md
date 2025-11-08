@@ -1,6 +1,6 @@
 # Migration Guide: Upgrading to Persistent Directory Support
 
-**Wiki Navigation**: [Home](Home.md) | [Configuration](Configuration.md) | [Flags](Flags.md) | **Migration Guide**
+**Wiki Navigation**: [Home](Home) | [Configuration](Configuration) | [Flags](Flags) | **Migration Guide**
 
 ---
 
@@ -11,6 +11,7 @@ This guide helps you migrate from the standard installation (files in `/usr/bin`
 ## What Changed?
 
 ### Before (Standard Installation)
+
 ```
 /usr/bin/
 ├── ugreen-diskiomon
@@ -25,6 +26,7 @@ This guide helps you migrate from the standard installation (files in `/usr/bin`
 ```
 
 ### After (Persistent Directory Installation)
+
 ```
 /mnt/<POOL>/<PATH>/leds_controller/
 ├── .version
@@ -91,17 +93,20 @@ chmod +x install_ugreen_leds_controller.sh
 Choose one of the following methods:
 
 #### Option A: Use Current Directory
+
 ```bash
 cd /mnt/<POOL>/<DATASET>/<FOLDER>
 sudo bash install_ugreen_leds_controller.sh --use-current-dir
 ```
 
 #### Option B: Specify Pool Path
+
 ```bash
 sudo bash install_ugreen_leds_controller.sh --pool-path <POOL>/<DATASET>/<FOLDER>
 ```
 
 #### Option C: Interactive
+
 ```bash
 sudo bash install_ugreen_leds_controller.sh
 # Follow prompts to select persistent directory
@@ -205,6 +210,7 @@ systemctl status ugreen-diskiomon.service
 **Current State**: Installation failing due to read-only `/usr`
 
 **Migration**:
+
 ```bash
 # No need to stop services (they're not running)
 cd /mnt/<POOL>/<DATASET>/<FOLDER>
@@ -220,17 +226,23 @@ sudo bash install_ugreen_leds_controller.sh --use-current-dir
 **Current State**: Modified service files with custom ExecStart parameters
 
 **Migration**:
+
 1. Backup modified service files:
+
    ```bash
    sudo cp /etc/systemd/system/ugreen-*.service /tmp/
    ```
+
 2. Run new installer
 3. Manually merge custom modifications:
+
    ```bash
    sudo nano /etc/systemd/system/ugreen-diskiomon.service
    # Update paths but preserve custom parameters
    ```
+
 4. Reload services:
+
    ```bash
    sudo systemctl daemon-reload
    sudo systemctl restart ugreen-diskiomon.service
@@ -243,6 +255,7 @@ sudo bash install_ugreen_leds_controller.sh --use-current-dir
 **Current State**: Running multiple `ugreen-netdevmon@` services
 
 **Migration**:
+
 ```bash
 # Stop all netdevmon services
 for svc in /etc/systemd/system/multi-user.target.wants/ugreen-netdevmon@*.service; do
@@ -287,6 +300,7 @@ After migration, verify:
 **Symptoms**: `systemctl status` shows services as failed
 
 **Solution**:
+
 ```bash
 # Check service file paths
 grep ExecStart /etc/systemd/system/ugreen-*.service
@@ -313,6 +327,7 @@ sudo systemctl restart ugreen-diskiomon.service
 **Symptoms**: `lsmod | grep led_ugreen` shows nothing
 
 **Solution**:
+
 ```bash
 # Check if module file exists
 ls -la /mnt/<POOL>/<PATH>/leds_controller/led-ugreen.ko
@@ -335,6 +350,7 @@ sudo /mnt/<POOL>/<PATH>/leds_controller/install_ugreen_leds_controller.sh --yes
 **Symptoms**: Services running but LEDs not responding
 
 **Solution**:
+
 ```bash
 # Check LED devices
 ls -la /sys/class/leds/
@@ -360,6 +376,7 @@ sudo systemctl restart ugreen-diskiomon.service
 **Symptoms**: `/etc/ugreen-leds.conf` reverted to defaults
 
 **Solution**:
+
 ```bash
 # Restore from backup
 sudo cp /etc/ugreen-leds.conf.backup /etc/ugreen-leds.conf
@@ -442,6 +459,7 @@ sudo systemctl start ugreen-netdevmon@<interface>
 ### Q: Do I need to migrate if `/usr` is writable?
 
 **A**: Not required, but recommended for:
+
 - Consistency across TrueNAS updates
 - Easier management (all files in one location)
 - Future-proofing against read-only filesystems
@@ -457,6 +475,7 @@ sudo systemctl start ugreen-netdevmon@<interface>
 ### Q: How do I migrate if I have custom startup scripts?
 
 **A**:
+
 1. Note your current startup method
 2. Migrate as normal
 3. Update your custom scripts to use the new persistent directory paths
@@ -467,6 +486,7 @@ sudo systemctl start ugreen-netdevmon@<interface>
 ### Q: What if migration fails partway through?
 
 **A**: The installer has cleanup mechanisms. If it fails:
+
 1. Check error messages
 2. Verify persistent directory is writable
 3. Check network connectivity (for module download)
@@ -503,4 +523,4 @@ Migration to the persistent directory structure is straightforward and provides 
 
 ---
 
-**Navigation**: [← Back to Home](Home.md) | [Configuration Guide →](Configuration.md)
+**Navigation**: [← Back to Home](Home) | [Configuration Guide →](Configuration)

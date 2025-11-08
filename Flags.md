@@ -1,6 +1,6 @@
 # Command-Line Flags and Examples
 
-**Wiki Navigation**: [Home](Home.md) | [Configuration](Configuration.md) | **Flags** | [Migration Guide](MIGRATION.md)
+**Wiki Navigation**: [Home](Home) | [Configuration](Configuration) | **Flags** | [Migration Guide](MIGRATION)
 
 ---
 
@@ -11,6 +11,7 @@ This page documents all available command-line options for the installer (v2.0.0
 ## Core Options
 
 ### `-h, --help`
+
 Display help message with all available options.
 
 ```bash
@@ -18,6 +19,7 @@ Display help message with all available options.
 ```
 
 ### `-v <version>`
+
 Specify TrueNAS version explicitly (format: X.Y.Z or X.Y.Z.W).
 
 ```bash
@@ -31,6 +33,7 @@ If not specified, version is auto-detected from `/etc/version`.
 ## Persistent Directory Options
 
 ### `--persist-dir <path>`
+
 Specify explicit persistent storage directory.
 
 ```bash
@@ -38,6 +41,7 @@ Specify explicit persistent storage directory.
 ```
 
 ### `--use-current-dir`
+
 Use current working directory as base for creating `leds_controller/` folder.
 
 ```bash
@@ -49,6 +53,7 @@ cd /mnt/tank/apps/ugreen
 **Recommended for most installations.**
 
 ### `--pool-path <pool/dataset/folder>`
+
 Specify ZFS pool path under `/mnt/` for persistent storage.
 
 ```bash
@@ -61,6 +66,7 @@ Specify ZFS pool path under `/mnt/` for persistent storage.
 ## Automation Options
 
 ### `--yes`
+
 Non-interactive mode - assume 'yes' to all prompts.
 
 **⚠️ CRITICAL for TrueNAS Init Scripts!**
@@ -72,6 +78,7 @@ Non-interactive mode - assume 'yes' to all prompts.
 This flag is **required** when using the installer in TrueNAS Init/Shutdown Scripts.
 
 ### `--dry-run`
+
 Show actions without making changes. Safe for testing.
 
 ```bash
@@ -81,6 +88,7 @@ Show actions without making changes. Safe for testing.
 **Recommended**: Always test with `--dry-run` first on production systems.
 
 ### `--force`
+
 Allow destructive actions - resets configuration to defaults.
 
 ```bash
@@ -94,6 +102,7 @@ Allow destructive actions - resets configuration to defaults.
 ## Practical Examples
 
 ### Example 1: Initial Installation (Interactive)
+
 ```bash
 # Navigate to desired location
 cd /mnt/tank/apps
@@ -103,12 +112,14 @@ sudo bash install_ugreen_leds_controller.sh
 ```
 
 ### Example 2: Initial Installation (Non-Interactive)
+
 ```bash
 cd /mnt/tank/apps/ugreen
 sudo bash install_ugreen_leds_controller.sh --use-current-dir --yes
 ```
 
 ### Example 3: TrueNAS Init Script Command
+
 ```bash
 # This is what you put in TrueNAS UI Init/Shutdown Scripts
 /mnt/tank/apps/leds_controller/install_ugreen_leds_controller.sh --yes
@@ -117,6 +128,7 @@ sudo bash install_ugreen_leds_controller.sh --use-current-dir --yes
 **Critical**: The `--yes` flag ensures the installer runs without prompts on boot.
 
 ### Example 4: Dry-Run Test
+
 ```bash
 # Preview what would happen without making changes
 cd /mnt/tank/apps
@@ -124,6 +136,7 @@ sudo bash install_ugreen_leds_controller.sh --use-current-dir --dry-run
 ```
 
 ### Example 5: Specify Explicit Path
+
 ```bash
 sudo bash install_ugreen_leds_controller.sh \
   --persist-dir /mnt/tank/apps/ugreen/leds_controller \
@@ -131,6 +144,7 @@ sudo bash install_ugreen_leds_controller.sh \
 ```
 
 ### Example 6: Force Reset to Defaults
+
 ```bash
 # Back up config first!
 sudo cp /mnt/tank/apps/leds_controller/ugreen-leds.conf \
@@ -141,6 +155,7 @@ sudo bash install_ugreen_leds_controller.sh --use-current-dir --force
 ```
 
 ### Example 7: Specify TrueNAS Version
+
 ```bash
 # Useful if auto-detection fails or for testing
 sudo bash install_ugreen_leds_controller.sh \
@@ -154,6 +169,7 @@ sudo bash install_ugreen_leds_controller.sh \
 ## Common Use Cases
 
 ### First-Time Installation on TrueNAS Scale
+
 ```bash
 # 1. Navigate to pool location
 cd /mnt/tank/apps
@@ -173,6 +189,7 @@ sudo bash install.sh --use-current-dir
 ```
 
 ### Re-running After TrueNAS Update
+
 ```bash
 # The Init Script handles this automatically, but if running manually:
 sudo /mnt/tank/apps/leds_controller/install_ugreen_leds_controller.sh --yes
@@ -182,6 +199,7 @@ sudo /mnt/tank/apps/leds_controller/install_ugreen_leds_controller.sh --yes
 ```
 
 ### Migrating from Standard Installation
+
 ```bash
 # If you have existing /etc/ugreen-leds.conf
 cd /mnt/tank/apps
@@ -191,6 +209,7 @@ sudo bash install_ugreen_leds_controller.sh --use-current-dir
 ```
 
 ### Testing Without System Changes
+
 ```bash
 # See exactly what the installer would do
 sudo bash install_ugreen_leds_controller.sh \
@@ -204,17 +223,20 @@ sudo bash install_ugreen_leds_controller.sh \
 ## Flag Combinations
 
 ### Safe Automated Run (Recommended for Init Scripts)
+
 ```bash
 /mnt/tank/apps/leds_controller/install_ugreen_leds_controller.sh --yes
 ```
 
 ### Interactive with Specific Path
+
 ```bash
 sudo bash install_ugreen_leds_controller.sh --pool-path tank/apps/ugreen
 # Will prompt for config editing but use specified path
 ```
 
 ### Non-Interactive with Custom Path
+
 ```bash
 sudo bash install_ugreen_leds_controller.sh \
   --persist-dir /mnt/tank/apps/custom/location/leds_controller \
@@ -222,6 +244,7 @@ sudo bash install_ugreen_leds_controller.sh \
 ```
 
 ### Force Reset (Dangerous)
+
 ```bash
 # Creates fresh installation, discards all customizations
 sudo bash install_ugreen_leds_controller.sh --use-current-dir --force --yes
@@ -270,9 +293,9 @@ The following flags from v1.x are **NO LONGER AVAILABLE**:
 
 ## Related Documentation
 
-- [Home](Home.md) - Overview and TrueNAS Init Script setup
-- [Configuration](Configuration.md) - Config file management and priority system
-- Main README - Full installation guide with examples
+- [Home](Home) - Overview and TrueNAS Init Script setup
+- [Configuration](Configuration) - Config file management and priority system
+- Main [README](https://github.com/0x556c79/install_ugreen_leds_controller/blob/main/README.md) and this Wiki
 
 ---
 
@@ -281,4 +304,4 @@ The following flags from v1.x are **NO LONGER AVAILABLE**:
 
 ---
 
-**Navigation**: [← Back to Home](Home.md) | [Configuration Guide →](Configuration.md)
+**Navigation**: [← Back to Home](Home) | [Configuration Guide →](Configuration)

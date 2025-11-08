@@ -1,6 +1,6 @@
 # Configuration
 
-**Wiki Navigation**: [Home](Home.md) | **Configuration** | [Flags](Flags.md) | [Migration Guide](MIGRATION.md)
+**Wiki Navigation**: [Home](Home) | **Configuration** | [Flags](Flags) | [Migration Guide](MIGRATION)
 
 ---
 
@@ -51,23 +51,29 @@ Priority 3: Template (New Installation)
 ## File Locations
 
 ### Primary Configuration (Read by Services)
+
 ```
 /etc/ugreen-leds.conf
 ```
+
 This is the configuration file that systemd services read at runtime. It's kept in sync with your persistent directory config.
 
 ### Persistent Configuration (Master Copy)
+
 ```
 ${PERSIST_DIR}/ugreen-leds.conf
 ```
+
 Example: `/mnt/tank/apps/leds_controller/ugreen-leds.conf`
 
 This is your **master configuration** in the persistent directory. Edit this file for permanent changes that survive reboots and reinstalls.
 
 ### Template Configuration (Reference Only)
+
 ```
 ${PERSIST_DIR}/ugreen_leds_controller/scripts/ugreen-leds.conf
 ```
+
 The original template from the [ugreen_leds_controller](https://github.com/miskcoo/ugreen_leds_controller) repository. Use as reference for available options and documentation.
 
 ---
@@ -79,6 +85,7 @@ The original template from the [ugreen_leds_controller](https://github.com/miskc
 **Situation**: First time running installer, no existing configuration anywhere.
 
 **What Happens**:
+
 1. Uses template from repository
 2. Copies template to `${PERSIST_DIR}/ugreen-leds.conf`
 3. Copies template to `/etc/ugreen-leds.conf`
@@ -103,6 +110,7 @@ sudo bash install_ugreen_leds_controller.sh --use-current-dir
 **Situation**: You have existing `/etc/ugreen-leds.conf` from a standard installation, but no persistent directory yet.
 
 **What Happens**:
+
 1. Detects existing `/etc/ugreen-leds.conf`
 2. **Copies it to `${PERSIST_DIR}/ugreen-leds.conf`** (automatic migration)
 3. Keeps `/etc/ugreen-leds.conf` unchanged
@@ -128,6 +136,7 @@ sudo bash install_ugreen_leds_controller.sh --use-current-dir
 **Situation**: Persistent directory config already exists from previous installation.
 
 **What Happens**:
+
 1. Uses existing `${PERSIST_DIR}/ugreen-leds.conf`
 2. Copies it to `/etc/ugreen-leds.conf` (overwrites if different)
 3. Logs: "Using existing configuration file at ${CONFIG_FILE}"
@@ -153,6 +162,7 @@ sudo /mnt/tank/apps/leds_controller/install_ugreen_leds_controller.sh --yes
 **Situation**: Using `--force` flag to reset configuration to defaults.
 
 **What Happens**:
+
 1. Ignores existing configurations in both locations
 2. Uses template from repository
 3. Overwrites both locations with fresh template
@@ -189,6 +199,7 @@ sudo /mnt/tank/apps/leds_controller/install_ugreen_leds_controller.sh --yes
 ```
 
 **Advantages**:
+
 - Changes persist across reboots
 - Survives TrueNAS updates
 - Source of truth for your configuration
@@ -259,23 +270,27 @@ When configured as a TrueNAS Init Script:
 ### ✅ DO
 
 1. **Edit persistent directory config for permanent changes**
+
    ```bash
    sudo nano /mnt/tank/apps/leds_controller/ugreen-leds.conf
    sudo /mnt/tank/apps/leds_controller/install_ugreen_leds_controller.sh --yes
    ```
 
 2. **Manually back up your config before major changes**
+
    ```bash
    sudo cp /mnt/tank/apps/leds_controller/ugreen-leds.conf \
            /mnt/tank/apps/leds_controller/ugreen-leds.conf.backup.$(date +%Y%m%d)
    ```
 
 3. **Use template as reference for available options**
+
    ```bash
    cat /mnt/tank/apps/leds_controller/ugreen_leds_controller/scripts/ugreen-leds.conf
    ```
 
 4. **Test changes with --dry-run**
+
    ```bash
    sudo /mnt/tank/apps/leds_controller/install_ugreen_leds_controller.sh --dry-run
    ```
@@ -346,6 +361,7 @@ sudo /mnt/tank/apps/leds_controller/install_ugreen_leds_controller.sh --yes
 **Cause**: Persistent directory config overwrites `/etc/` on next installer run.
 
 **Solution**:
+
 ```bash
 # Copy your /etc changes to persistent directory
 sudo cp /etc/ugreen-leds.conf /mnt/tank/apps/leds_controller/ugreen-leds.conf
@@ -361,6 +377,7 @@ diff /etc/ugreen-leds.conf /mnt/tank/apps/leds_controller/ugreen-leds.conf
 **Cause**: Ran installer with `--force` flag or manually deleted config files.
 
 **Solution**:
+
 ```bash
 # Restore from backup if available
 sudo cp /mnt/tank/apps/leds_controller/ugreen-leds.conf.backup \
@@ -378,6 +395,7 @@ sudo nano /mnt/tank/apps/leds_controller/ugreen-leds.conf
 **Cause**: Manual edits to `/etc/` without updating persistent directory.
 
 **Solution**:
+
 ```bash
 # Check differences
 diff /etc/ugreen-leds.conf /mnt/tank/apps/leds_controller/ugreen-leds.conf
@@ -396,6 +414,7 @@ sudo cp /etc/ugreen-leds.conf /mnt/tank/apps/leds_controller/ugreen-leds.conf
 **Cause**: Should not happen with v2.0.0+ (auto-migration implemented).
 
 **Solution**:
+
 ```bash
 # Check if migration occurred
 ls -l /mnt/tank/apps/leds_controller/ugreen-leds.conf
@@ -530,8 +549,8 @@ sudo bash install_ugreen_leds_controller.sh --use-current-dir --force
 
 **Version**: 2.0.0  
 **Last Updated**: 2024-11-08  
-**Related Docs**: [README.md](../README.md), [QUICK_START.md](../QUICK_START.md), [MIGRATION.md](MIGRATION.md)
+**Related Docs**: [README.md](../README), [QUICK_START.md](../QUICK_START), [MIGRATION.md](MIGRATION)
 
 ---
 
-**Navigation**: [← Back to Home](Home.md) | [Flags Guide →](Flags.md)
+**Navigation**: [← Back to Home](Home) | [Flags Guide →](Flags)
