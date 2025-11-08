@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-.
-=======
 # UGREEN LED Controller Installer
 
 **Version 2.0.0** - Now with TrueNAS Scale read-only filesystem support!
