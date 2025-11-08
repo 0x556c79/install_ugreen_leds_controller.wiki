@@ -55,6 +55,7 @@ sudo bash install_ugreen_leds_controller.sh --use-current-dir
 ### Why This Is Required
 
 TrueNAS Scale doesn't automatically start custom services after reboot. The installer must run on each boot to:
+
 - Reload the kernel module
 - Ensure services are configured correctly
 - Handle TrueNAS version changes automatically
@@ -67,6 +68,7 @@ TrueNAS Scale doesn't automatically start custom services after reboot. The inst
 2. **Click "Add"**
 
 3. **Configure**:
+
    | Field | Value |
    |-------|-------|
    | **Description** | UGREEN LED Controller |
@@ -81,6 +83,7 @@ TrueNAS Scale doesn't automatically start custom services after reboot. The inst
 ### Example
 
 If you installed to `/mnt/tank/apps/`, the command would be:
+
 ```bash
 /mnt/tank/apps/leds_controller/install_ugreen_leds_controller.sh --yes
 ```
@@ -101,6 +104,7 @@ If you installed to `/mnt/tank/apps/`, the command would be:
 ## Installation Methods
 
 ### Interactive (Recommended for First Install)
+
 ```bash
 cd /mnt/tank/apps
 sudo bash install_ugreen_leds_controller.sh
@@ -108,6 +112,7 @@ sudo bash install_ugreen_leds_controller.sh
 ```
 
 ### Use Current Directory
+
 ```bash
 cd /mnt/tank/apps/ugreen
 sudo bash install_ugreen_leds_controller.sh --use-current-dir
@@ -115,12 +120,14 @@ sudo bash install_ugreen_leds_controller.sh --use-current-dir
 ```
 
 ### Specify Pool Path
+
 ```bash
 sudo bash install_ugreen_leds_controller.sh --pool-path tank/apps/ugreen
 # Creates /mnt/tank/apps/ugreen/leds_controller/
 ```
 
 ### Non-Interactive (For Init Scripts)
+
 ```bash
 sudo /mnt/tank/apps/leds_controller/install_ugreen_leds_controller.sh --yes
 # No prompts, reuses existing files
@@ -152,15 +159,15 @@ After installation:
 
 ### Essential Reading
 
-- **[Configuration](Configuration.md)** - Configuration priority system, file locations, and workflow
-- **[Flags](Flags.md)** - Command-line options and examples
-- **[Migration Guide](MIGRATION.md)** - Upgrading from v1.x standard installation
+- **[Configuration](Configuration)** - Configuration priority system, file locations, and workflow
+- **[Flags](Flags)** - Command-line options and examples
+- **[Migration Guide](MIGRATION)** - Upgrading from v1.x standard installation
 - **[Troubleshooting](#troubleshooting)** - Common issues and solutions (see below on this page)
 
 ### Quick Links
 
 - **Installation Options**: See commands above
-- **TrueNAS Integration**: Init Script setup (see Critical section above)
+- **TrueNAS Integration**: Init Script setup [see Critical section above](## ⚠️ CRITICAL: TrueNAS Init Script Setup)
 - **Configuration Changes**: Edit `/mnt/<POOL>/<PATH>/leds_controller/ugreen-leds.conf`
 - **Force Update**: `rm /mnt/<POOL>/<PATH>/leds_controller/.version`
 
@@ -169,6 +176,7 @@ After installation:
 ## Verification
 
 ### Check Installation
+
 ```bash
 # Check files
 ls -la /mnt/tank/apps/leds_controller/
@@ -185,6 +193,7 @@ cat /mnt/tank/apps/leds_controller/.version
 ```
 
 ### Test Init Script
+
 ```bash
 # Run manually to test
 sudo /mnt/tank/apps/leds_controller/install_ugreen_leds_controller.sh --yes
@@ -205,7 +214,7 @@ If you have an existing standard installation:
 2. **Configure Init Script** - Essential for auto-start on reboot
 3. **Optional cleanup** - Remove old files: `rm -f /usr/bin/ugreen-* /lib/modules/*/extra/led-ugreen.ko`
 
-See [Migration Guide](MIGRATION.md) for detailed step-by-step instructions and troubleshooting.
+See [Migration Guide](MIGRATION) for detailed step-by-step instructions and troubleshooting.
 
 ---
 
@@ -216,8 +225,9 @@ See [Migration Guide](MIGRATION.md) for detailed step-by-step instructions and t
 This section covers the most common issues encountered during initial setup and operation.
 
 **For specific scenarios:**
-- **Migration issues**: See [Migration Guide](MIGRATION.md) - Troubleshooting section
-- **Configuration problems**: See [Configuration](Configuration.md) - Troubleshooting section
+
+- **Migration issues**: See [Migration Guide](MIGRATION) - Troubleshooting section
+- **Configuration problems**: See [Configuration](Configuration) - Troubleshooting section
 - **General installation**: See examples below
 
 ---
@@ -269,14 +279,14 @@ sudo /mnt/tank/apps/leds_controller/install_ugreen_leds_controller.sh --yes
 | `-v <version>` | Specify TrueNAS version |
 | `-h` | Show help |
 
-See [Flags](Flags.md) for detailed examples.
+See [Flags](Flags) for detailed examples.
 
 ---
 
 ## Support & Resources
 
-- **Repository**: https://github.com/0x556c79/install_ugreen_leds_controller
-- **Original Project**: https://github.com/miskcoo/ugreen_leds_controller
+- **Repository**: <https://github.com/0x556c79/install_ugreen_leds_controller>
+- **Original Project**: <https://github.com/miskcoo/ugreen_leds_controller>
 - **Issues**: Report bugs via GitHub Issues
 - **Documentation**: Main README and detailed guides in repository
 
