@@ -299,4 +299,3 @@ See [Flags](Flags.md) for detailed examples.
 5. **--yes flag** - Essential for Init Script automation
 
 **Start here**: Install to persistent directory → Configure Init Script → Reboot to verify
->>>>>>> 60da9c6 (Add comprehensive documentation for configuration, flags, and migration)
