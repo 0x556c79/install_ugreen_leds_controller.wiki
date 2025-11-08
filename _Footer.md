@@ -1,1 +1,0 @@
-**Navigation**: [← Back to Home](Home) | [Configuration Guide →](Configuration)
