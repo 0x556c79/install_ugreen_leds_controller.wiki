@@ -167,7 +167,7 @@ After installation:
 ### Quick Links
 
 - **Installation Options**: See commands above
-- **TrueNAS Integration**: Init Script setup [see Critical section above](## ⚠️ CRITICAL: TrueNAS Init Script Setup)
+- **TrueNAS Integration**: Init Script setup [see Critical section above][critical-truenas-init-script-setup]
 - **Configuration Changes**: Edit `/mnt/<POOL>/<PATH>/leds_controller/ugreen-leds.conf`
 - **Force Update**: `rm /mnt/<POOL>/<PATH>/leds_controller/.version`
 
@@ -287,8 +287,8 @@ See [Flags](Flags) for detailed examples.
 
 - **Repository**: <https://github.com/0x556c79/install_ugreen_leds_controller>
 - **Original Project**: <https://github.com/miskcoo/ugreen_leds_controller>
-- **Issues**: Report bugs via GitHub Issues
-- **Documentation**: Main README and detailed guides in repository
+- **Issues**: Report bugs via GitHub [Issues](https://github.com/0x556c79/install_ugreen_leds_controller/issues/new/choose)
+- **Documentation**: Main [README](https://github.com/0x556c79/install_ugreen_leds_controller/blob/main/README.md) and this Wiki
 
 ---
 
@@ -296,7 +296,7 @@ See [Flags](Flags) for detailed examples.
 
 - Licensed under the project LICENSE
 - Use at your own risk
-- Tested on UGREEN DXP8800 Plus NAS with TrueNAS Scale 24.04+, 24.10+
+- Tested on UGREEN DXP8800 Plus NAS with TrueNAS Scale 24.04+, 24.10+ (Version 1.0) and 25.04.2.6 (Version 2.0)
 
 ---
 
@@ -309,3 +309,5 @@ See [Flags](Flags) for detailed examples.
 5. **--yes flag** - Essential for Init Script automation
 
 **Start here**: Install to persistent directory → Configure Init Script → Reboot to verify
+
+[critical-truenas-init-script-setup]: https://github.com/0x556c79/install_ugreen_leds_controller/wiki#%EF%B8%8F-critical-truenas-init-script-setup
