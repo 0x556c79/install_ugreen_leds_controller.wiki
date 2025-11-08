@@ -71,7 +71,7 @@ TrueNAS Scale doesn't automatically start custom services after reboot. The inst
    |-------|-------|
    | **Description** | UGREEN LED Controller |
    | **Type** | Command |
-   | **Command** | `/mnt/<POOL>/<PATH>/leds_controller/install_ugreen_leds_controller.sh --yes` |
+   | **Command** | `/bin/bash /mnt/<POOL>/<PATH>/leds_controller/install_ugreen_leds_controller.sh --yes` |
    | **When** | Post Init |
    | **Enabled** | ✓ (checked) |
    | **Timeout** | 10 seconds |
