@@ -1,6 +1,6 @@
 # Command-Line Flags and Examples
 
-**Wiki Navigation**: [Home](Home) | [Configuration](Configuration) | **Flags** | [Migration Guide](MIGRATION)
+**Wiki Navigation**: [Home](Home) | [Configuration](Configuration) | **Flags** | [Migration Guide](Migration)
 
 ---
 

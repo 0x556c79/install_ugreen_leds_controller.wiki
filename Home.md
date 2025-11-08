@@ -161,7 +161,7 @@ After installation:
 
 - **[Configuration](Configuration)** - Configuration priority system, file locations, and workflow
 - **[Flags](Flags)** - Command-line options and examples
-- **[Migration Guide](MIGRATION)** - Upgrading from v1.x standard installation
+- **[Migration Guide](Migration)** - Upgrading from v1.x standard installation
 - **[Troubleshooting](#troubleshooting)** - Common issues and solutions (see below on this page)
 
 ### Quick Links
@@ -214,7 +214,7 @@ If you have an existing standard installation:
 2. **Configure Init Script** - Essential for auto-start on reboot
 3. **Optional cleanup** - Remove old files: `rm -f /usr/bin/ugreen-* /lib/modules/*/extra/led-ugreen.ko`
 
-See [Migration Guide](MIGRATION) for detailed step-by-step instructions and troubleshooting.
+See [Migration Guide](Migration) for detailed step-by-step instructions and troubleshooting.
 
 ---
 
@@ -226,7 +226,7 @@ This section covers the most common issues encountered during initial setup and 
 
 **For specific scenarios:**
 
-- **Migration issues**: See [Migration Guide](MIGRATION) - Troubleshooting section
+- **Migration issues**: See [Migration Guide](Migration) - Troubleshooting section
 - **Configuration problems**: See [Configuration](Configuration) - Troubleshooting section
 - **General installation**: See examples below
 

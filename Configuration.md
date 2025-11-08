@@ -1,6 +1,6 @@
 # Configuration
 
-**Wiki Navigation**: [Home](Home) | **Configuration** | [Flags](Flags) | [Migration Guide](MIGRATION)
+**Wiki Navigation**: [Home](Home) | **Configuration** | [Flags](Flags) | [Migration Guide](Migration)
 
 ---
 
@@ -549,7 +549,7 @@ sudo bash install_ugreen_leds_controller.sh --use-current-dir --force
 
 **Version**: 2.0.0  
 **Last Updated**: 2024-11-08  
-**Related Docs**: [README.md](../README), [QUICK_START.md](../QUICK_START), [MIGRATION.md](MIGRATION)
+**Related Docs**: [README](../README), [MIGRATION](Migration)
 
 ---
 
