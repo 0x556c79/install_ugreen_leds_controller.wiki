@@ -1,6 +1,6 @@
 # UGREEN LED Controller Installer
 
-**Version 2.0.0** - Now with TrueNAS Scale read-only filesystem support!
+**Wiki Navigation**: **Home** | [Configuration](Configuration) | [Flags](Flags) | [Migration Guide](Migration)
 
 This Wiki contains installation details, configuration reference, and troubleshooting tips for the `install_ugreen_leds_controller` project.
 
