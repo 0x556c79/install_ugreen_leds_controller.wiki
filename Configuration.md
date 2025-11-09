@@ -549,7 +549,7 @@ sudo bash install_ugreen_leds_controller.sh --use-current-dir --force
 
 **Version**: 2.0.0  
 **Last Updated**: 2024-11-08  
-**Related Docs**: [README](../README), [MIGRATION](Migration)
+**Related Docs**: [README](../README), [Migration](Migration)
 
 ---
 
