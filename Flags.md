@@ -4,7 +4,7 @@
 
 ---
 
-This page documents all available command-line options for the installer (v2.0.0+).
+This page documents all available command-line options for the installer (v2.0.9+).
 
 ---
 
@@ -20,10 +20,11 @@ Display help message with all available options.
 
 ### `-v <version>`
 
-Specify TrueNAS version explicitly (format: X.Y.Z or X.Y.Z.W).
+Specify TrueNAS version explicitly (format: `X.Y.Z` or `X.Y.Z.W`).
 
 ```bash
 ./install_ugreen_leds_controller.sh -v 24.10.0 --use-current-dir
+./install_ugreen_leds_controller.sh -v 25.04.0.1 --use-current-dir
 ```
 
 If not specified, version is auto-detected from `/etc/version`.
@@ -89,13 +90,58 @@ Show actions without making changes. Safe for testing.
 
 ### `--force`
 
-Allow destructive actions - resets configuration to defaults.
+Allow destructive actions. Specifically:
+
+1. **Re-clones** the `ugreen_leds_controller` repository in the persistent directory (removes existing clone and re-downloads).
+2. **Ignores** any existing config in `${PERSIST_DIR}/ugreen-leds.conf` and `/etc/ugreen-leds.conf`, falling back to the template.
 
 ```bash
 ./install_ugreen_leds_controller.sh --use-current-dir --force
 ```
 
-**⚠️ WARNING**: This discards your custom configuration! Use only when intentionally resetting to defaults.
+**⚠️ WARNING**: This discards your custom configuration and re-clones the repo. Back up your config first.
+
+---
+
+## Uninstallation
+
+### `--uninstall`
+
+Fully remove all installed components in 9 steps:
+
+1. Stop and disable all `ugreen-*` systemd services
+2. Remove systemd service files from `/etc/systemd/system/`
+3. Reload systemd daemon
+4. Unload kernel modules (`led-ugreen`, `ledtrig-netdev`, `ledtrig-oneshot`, `i2c-dev`)
+5. Remove `/etc/modules-load.d/ugreen-led.conf`
+6. Remove kernel module from `/lib/modules/*/extra/`
+7. Remove scripts from `/usr/bin/`
+8. Remove `/etc/ugreen-leds.conf`
+9. Optionally delete the persistent directory (interactive confirmation unless `--yes`)
+
+**No internet required** — uninstall skips all GitHub API calls and exits before any version detection or download logic.
+
+```bash
+# Preview what will be removed (no changes made)
+sudo bash install_ugreen_leds_controller.sh --uninstall --dry-run
+
+# Interactive uninstall (prompts before deleting persistent directory)
+sudo bash install_ugreen_leds_controller.sh --uninstall
+
+# Non-interactive uninstall (deletes everything, including persistent directory)
+sudo bash install_ugreen_leds_controller.sh --uninstall --yes
+```
+
+If you decline the persistent directory deletion during interactive mode, the uninstall completes with all system components removed but the persistent directory preserved.
+
+The `--persist-dir` flag is respected during uninstall if you installed to a non-standard location:
+
+```bash
+sudo bash install_ugreen_leds_controller.sh \
+  --uninstall \
+  --persist-dir /mnt/tank/custom/leds_controller \
+  --yes
+```
 
 ---
 
@@ -143,14 +189,14 @@ sudo bash install_ugreen_leds_controller.sh \
   --yes
 ```
 
-### Example 6: Force Reset to Defaults
+### Example 6: Force Reset (Re-clone + Config Reset)
 
 ```bash
 # Back up config first!
 sudo cp /mnt/tank/apps/leds_controller/ugreen-leds.conf \
         /mnt/tank/apps/leds_controller/ugreen-leds.conf.backup
 
-# Reset to defaults
+# Force: re-clones repo AND resets config to template defaults
 sudo bash install_ugreen_leds_controller.sh --use-current-dir --force
 ```
 
@@ -271,13 +317,14 @@ The following flags from v1.x are **NO LONGER AVAILABLE**:
 | Flag | Required Args | Purpose | Common Use |
 |------|--------------|---------|------------|
 | `-h, --help` | None | Show help | Learn about options |
-| `-v` | `<version>` | Set TrueNAS version | Override auto-detect |
+| `-v` | `<version>` | Set TrueNAS version (X.Y.Z or X.Y.Z.W) | Override auto-detect |
 | `--persist-dir` | `<path>` | Explicit directory | Specific location |
 | `--use-current-dir` | None | Use current dir | **Most common** |
 | `--pool-path` | `<path>` | ZFS pool path | Specify pool location |
+| `--uninstall` | None | Remove all components | Clean removal |
 | `--yes` | None | Non-interactive | **Init Scripts** |
 | `--dry-run` | None | Preview only | Testing |
-| `--force` | None | Reset to defaults | Fresh start |
+| `--force` | None | Re-clone repo + reset config | Fresh start |
 
 ---
 
@@ -287,7 +334,8 @@ The following flags from v1.x are **NO LONGER AVAILABLE**:
 2. **Test with `--dry-run` first** - See what will happen before committing
 3. **Use `--use-current-dir`** - Simplest and most predictable method
 4. **Document your command** - Keep note of which persistent directory you chose
-5. **Don't use `--force` casually** - It discards your configuration
+5. **Don't use `--force` casually** - It re-clones the repo AND discards your configuration
+6. **Use `--uninstall --dry-run` before uninstalling** - Preview all 9 removal steps first
 
 ---
 
@@ -299,8 +347,8 @@ The following flags from v1.x are **NO LONGER AVAILABLE**:
 
 ---
 
-**Version**: 2.0.0  
-**Last Updated**: 2024-11-08
+**Version**: 2.0.9  
+**Last Updated**: 2026-04-18
 
 ---
 

@@ -8,13 +8,31 @@ Single-file Bash installer that deploys the `ugreen_leds_controller` kernel modu
 
 ---
 
-## What's New in v2.0.0
+## What's New
 
+### v2.0.9 (2026-04-18)
+✅ **Kernel Module Version Fallback** - If the `.ko` for your exact TrueNAS version isn't published yet, the installer automatically tries earlier patch versions within the same `YY.MM` release train (e.g. `25.04.2` → `25.04.1` → `25.04.0`). A warning block is logged when a fallback is used.
+
+### v2.0.6 (2026-02-22)
+✅ **`ugreen-netdevmon-multi`** - Replaced per-interface `ugreen-netdevmon@<iface>` services with a single `ugreen-netdevmon-multi.service` that auto-detects all physical ethernet interfaces (`eth*`, `enp*`, `eno*`, `enx*`). No interface selection prompt. Legacy per-interface instances are removed automatically on reinstall.
+
+### v2.0.4 (2026-02-22)
+✅ **`--uninstall` Flag** - Fully removes all installed components in 9 steps. Works with `--dry-run` and `--yes`. No internet required.
+
+### v2.0.3 (2026-01-07)
+✅ **TrueNAS 25.10.x (Goldeye) Support** - Added Goldeye release train support.
+
+### v2.0.2 (2024-11-08)
+✅ **Dynamic Version Detection** - Fetches supported TrueNAS versions from GitHub API at runtime; falls back to a hardcoded list if the API is unavailable.
+
+### v2.0.0 (2024-11-08)
 ✅ **Read-Only Filesystem Support** - Works on TrueNAS Scale with read-only `/usr` (Nvidia drivers)  
 ✅ **Persistent Directory Storage** - All files stored on writable ZFS pool location  
 ✅ **Version Tracking** - Smart downloads only when TrueNAS version changes  
 ✅ **Auto-Recovery** - Survives TrueNAS updates with Init Script setup  
 ✅ **Configuration Migration** - Automatically preserves existing settings  
+
+See [CHANGELOG](https://github.com/0x556c79/install_ugreen_leds_controller/blob/main/CHANGELOG.md) for the complete release history.
 
 ---
 
@@ -147,6 +165,7 @@ After installation:
 └── scripts/                          # Helper scripts
     ├── ugreen-diskiomon
     ├── ugreen-netdevmon
+    ├── ugreen-netdevmon-multi
     ├── ugreen-probe-leds
     └── ugreen-power-led
 
@@ -183,7 +202,7 @@ ls -la /mnt/tank/apps/leds_controller/
 
 # Check services
 systemctl status ugreen-diskiomon.service
-systemctl status ugreen-netdevmon@*.service
+systemctl status ugreen-netdevmon-multi.service
 
 # Check module loaded
 lsmod | grep led_ugreen
@@ -275,11 +294,43 @@ sudo /mnt/tank/apps/leds_controller/install_ugreen_leds_controller.sh --yes
 | `--pool-path <path>` | Specify ZFS pool path under /mnt/ |
 | `--yes` | Non-interactive mode (for Init Scripts) |
 | `--dry-run` | Preview actions without changes |
-| `--force` | Reset to defaults (discards settings) |
-| `-v <version>` | Specify TrueNAS version |
+| `--force` | Re-clone repo and reset config to template defaults |
+| `--uninstall` | Fully remove all installed components |
+| `-v <version>` | Specify TrueNAS version (X.Y.Z or X.Y.Z.W) |
 | `-h` | Show help |
 
 See [Flags](Flags) for detailed examples.
+
+---
+
+## Uninstallation
+
+Use `--uninstall` to fully remove the controller. The process runs 9 steps:
+
+1. Stop and disable all `ugreen-*` systemd services
+2. Remove systemd service files from `/etc/systemd/system/`
+3. Reload systemd daemon
+4. Unload kernel modules (`led-ugreen`, `ledtrig-netdev`, `ledtrig-oneshot`, `i2c-dev`)
+5. Remove `/etc/modules-load.d/ugreen-led.conf`
+6. Remove kernel module from `/lib/modules/*/extra/`
+7. Remove scripts from `/usr/bin/`
+8. Remove `/etc/ugreen-leds.conf`
+9. Optionally delete the persistent directory (prompts for confirmation unless `--yes`)
+
+**No internet required** — uninstall skips all GitHub API calls.
+
+```bash
+# Preview what will be removed (safe)
+sudo bash install_ugreen_leds_controller.sh --uninstall --dry-run
+
+# Interactive uninstall (confirms before deleting persistent directory)
+sudo bash install_ugreen_leds_controller.sh --uninstall
+
+# Non-interactive uninstall (deletes everything including persistent directory)
+sudo bash install_ugreen_leds_controller.sh --uninstall --yes
+```
+
+See [Flags](Flags) for more uninstall examples.
 
 ---
 
@@ -296,7 +347,7 @@ See [Flags](Flags) for detailed examples.
 
 - Licensed under the project LICENSE
 - Use at your own risk
-- Tested on UGREEN DXP8800 Plus NAS with TrueNAS Scale 24.04+, 24.10+ (Version 1.0) and 25.04.2.6 (Version 2.0)
+- Tested on UGREEN DXP8800 Plus NAS with TrueNAS Scale 24.04.x, 24.10.x, 25.04.x, 25.10.x (v2.0.9)
 
 ---
 
@@ -307,7 +358,6 @@ See [Flags](Flags) for detailed examples.
 3. **Automatic migration** - Existing configs preserved
 4. **Version tracking** - Only downloads when needed
 5. **--yes flag** - Essential for Init Script automation
+6. **--uninstall** - Clean removal of all components (use `--dry-run` first)
 
 **Start here**: Install to persistent directory → Configure Init Script → Reboot to verify
-
-[critical-truenas-init-script-setup]: https://github.com/0x556c79/install_ugreen_leds_controller/wiki#%EF%B8%8F-critical-truenas-init-script-setup

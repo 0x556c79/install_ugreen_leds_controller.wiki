@@ -159,27 +159,32 @@ sudo /mnt/tank/apps/leds_controller/install_ugreen_leds_controller.sh --yes
 
 ### Scenario 4: Force Reset with --force
 
-**Situation**: Using `--force` flag to reset configuration to defaults.
+**Situation**: Using `--force` flag to reset to a clean state.
 
 **What Happens**:
 
-1. Ignores existing configurations in both locations
-2. Uses template from repository
-3. Overwrites both locations with fresh template
-4. Logs: "No existing configuration found, using template"
+1. **Re-clones** the `ugreen_leds_controller` repository (removes existing clone at `${PERSIST_DIR}/ugreen_leds_controller/` and re-downloads it)
+2. Ignores existing configurations in both locations
+3. Uses template from the freshly cloned repository
+4. Overwrites both config locations with the template
 
-**Result**: Fresh start with template configuration.
+**Result**: Fresh start — new repository clone and template configuration.
 
 ```bash
-# Example
+# Back up config first!
+sudo cp /mnt/tank/apps/leds_controller/ugreen-leds.conf \
+        /mnt/tank/apps/leds_controller/ugreen-leds.conf.backup
+
+# Force reset
 sudo bash install_ugreen_leds_controller.sh --use-current-dir --force
 
 # Overwrites:
 # /mnt/tank/apps/leds_controller/ugreen-leds.conf (template)
 # /etc/ugreen-leds.conf (template)
+# Also removes and re-clones /mnt/tank/apps/leds_controller/ugreen_leds_controller/
 ```
 
-**⚠️ Warning**: This discards your custom settings! Use only when intentionally resetting to defaults.
+**⚠️ Warning**: This discards your custom settings AND re-clones the repo. Back up your config first.
 
 ---
 
@@ -214,7 +219,7 @@ sudo nano /etc/ugreen-leds.conf
 
 # 2. Restart services to apply
 sudo systemctl restart ugreen-diskiomon.service
-sudo systemctl restart ugreen-netdevmon@*.service
+sudo systemctl restart ugreen-netdevmon-multi.service
 
 # 3. Make permanent by copying to persistent directory
 sudo cp /etc/ugreen-leds.conf /mnt/tank/apps/leds_controller/ugreen-leds.conf
@@ -307,9 +312,9 @@ When configured as a TrueNAS Init Script:
    - It gets overwritten by installer runs
    - Use persistent directory config as master
 
-2. **Don't use `--force` unless you want to discard settings**
-   - Only use when intentionally resetting to defaults
-   - No automatic backups are created
+2. **Don't use `--force` unless you want a full reset**
+   - It re-clones the repo AND discards your config
+   - No automatic backups are created — back up manually first
 
 3. **Don't edit both locations differently**
    - Persistent directory always wins
@@ -427,37 +432,18 @@ sudo cp /etc/ugreen-leds.conf /mnt/tank/apps/leds_controller/ugreen-leds.conf
 
 ## Configuration File Format
 
-### Example Configuration
+### Configuration File Format
+
+The configuration file format is defined by the upstream `ugreen_leds_controller` project. For the canonical field reference and documentation, view the template directly:
 
 ```bash
-# /mnt/tank/apps/leds_controller/ugreen-leds.conf
-
-# Enable disk LEDs
-DISK_LEDS=on
-
-# Network device for LED monitoring
-NETDEV_LED=eth0
-
-# Power LED blink pattern (options: none, breath, solid)
-BLINK_TYPE_POWER=breath
-
-# Disk serial numbers for LED mapping
-DISK_SERIAL_1=ABC123
-DISK_SERIAL_2=DEF456
-
-# LED brightness (0-255)
-LED_BRIGHTNESS=128
-```
-
-### Available Options
-
-Refer to the repository template for a complete list of available options and their documentation:
-
-```bash
+# View the template (installed with the project)
 cat /mnt/tank/apps/leds_controller/ugreen_leds_controller/scripts/ugreen-leds.conf
 ```
 
-Or view online: [ugreen_leds_controller repository](https://github.com/miskcoo/ugreen_leds_controller)
+Or view online: [ugreen-leds.conf template](https://github.com/miskcoo/ugreen_leds_controller/blob/master/scripts/ugreen-leds.conf)
+
+**Notable field**: `BLINK_TYPE_POWER=` — when set to a value other than `none`, the installer enables and starts `ugreen-power-led.service`. If this field is absent or set to `none`, the power LED service is not activated.
 
 ---
 
@@ -535,6 +521,73 @@ sudo bash install_ugreen_leds_controller.sh --use-current-dir --force
 
 ---
 
+## Version Detection
+
+The installer detects your TrueNAS version at runtime:
+
+1. Reads `/etc/version` using portable `sed` extraction
+2. Queries the GitHub API for the list of supported TrueNAS codename directories
+3. Probes each codename to find one that contains a build for your version
+4. Falls back to a hardcoded codename map if the API is unavailable:
+
+   | Version series | Codename |
+   |---------------|----------|
+   | `24.04.x` | Dragonfish |
+   | `24.10.x` | ElectricEel |
+   | `25.04.x` | Fangtooth |
+   | `25.10.x` | Goldeye |
+
+Override auto-detection with `-v X.Y.Z` (or `-v X.Y.Z.W` for 4-part versions). Useful when `/etc/version` is missing or when testing a specific build.
+
+---
+
+## Kernel Module Version Fallback
+
+If the pre-built `led-ugreen.ko` for your exact TrueNAS version isn't available on GitHub, the installer automatically tries earlier patch versions within the same `YY.MM` release train — it never crosses major boundaries.
+
+**Example**: Running `25.04.2` but only `25.04.0` is published → downloads `25.04.0`.
+
+A warning block is printed when a fallback is used:
+
+```
+==========================================
+WARNING: Using fallback kernel module
+==========================================
+
+  WARNING: Kernel sources for TrueNAS SCALE 25.04.2 are unavailable.
+           Falling back to sources from 25.04.0.
+           The kernel module will be built against an older minor release;
+           if the kernel ABI has changed, the module may not load correctly.
+```
+
+The `.version` file stores the **running** TrueNAS version (not the fallback version), so skip-download logic on the next boot remains correct.
+
+If a fallback module fails to load (kernel ABI mismatch), wait for the upstream project to publish a build for your exact version, then force a re-download:
+
+```bash
+sudo rm /mnt/tank/apps/leds_controller/.version
+sudo /mnt/tank/apps/leds_controller/install_ugreen_leds_controller.sh --yes
+```
+
+---
+
+## Read-Only Filesystem Handling
+
+The installer detects whether `/usr` is mounted read-only by checking mount options for `ro` as a distinct comma-separated option (avoids false positives from options like `errors=remount-ro`).
+
+When `/usr` is read-only:
+
+1. The installer attempts `mount -o remount,rw /usr`
+2. If remount succeeds, files are installed to both the persistent directory and system paths normally
+3. If remount fails, `READONLY_ROOT=true` is set and the installer skips copying to `/lib/modules/*/extra/` and `/usr/bin/` — all files stay in the persistent directory
+4. The kernel module is loaded via `insmod <persistent_path>/led-ugreen.ko` instead of `modprobe`
+
+The installer also attempts to remount `/boot-pool/ROOT/<OS_VERSION>/etc` read-write (needed for `/etc/` writes on some TrueNAS configurations).
+
+**`ugreen-probe-leds` DKMS patching**: The upstream `ugreen-probe-leds` script falls back to `dkms` when `modprobe` fails — but `dkms` is not available on TrueNAS. The installer patches the installed copy to use `insmod <persistent_path>/led-ugreen.ko` instead. This patch is applied at install time and is idempotent.
+
+---
+
 ## Key Takeaways
 
 1. **Persistent directory config is the master** - Always edit this for permanent changes
@@ -547,9 +600,9 @@ sudo bash install_ugreen_leds_controller.sh --use-current-dir --force
 
 ---
 
-**Version**: 2.0.0  
-**Last Updated**: 2024-11-08  
-**Related Docs**: [README](../README), [Migration](Migration)
+**Version**: 2.0.9  
+**Last Updated**: 2026-04-18  
+**Related Docs**: [README](https://github.com/0x556c79/install_ugreen_leds_controller/blob/main/README.md), [Migration](Migration)
 
 ---
 

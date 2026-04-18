@@ -36,6 +36,7 @@ This guide helps you migrate from the standard installation (files in `/usr/bin`
 └── scripts/
     ├── ugreen-diskiomon
     ├── ugreen-netdevmon
+    ├── ugreen-netdevmon-multi
     ├── ugreen-probe-leds
     └── ugreen-power-led
 
@@ -67,7 +68,8 @@ echo "Configuration backed up to /etc/ugreen-leds.conf.backup"
 ```bash
 # Stop all ugreen services
 sudo systemctl stop ugreen-diskiomon.service
-sudo systemctl stop ugreen-netdevmon@*.service
+sudo systemctl stop ugreen-netdevmon-multi.service 2>/dev/null || true
+sudo systemctl stop ugreen-netdevmon@*.service 2>/dev/null || true  # legacy per-interface instances
 sudo systemctl stop ugreen-power-led.service 2>/dev/null || true
 
 # Verify stopped
@@ -134,7 +136,7 @@ grep ExecStart /etc/systemd/system/ugreen-*.service
 
 # Check services running
 systemctl status ugreen-diskiomon.service
-systemctl status ugreen-netdevmon@*.service
+systemctl status ugreen-netdevmon-multi.service
 
 # Verify module loaded
 lsmod | grep led_ugreen
@@ -252,27 +254,19 @@ sudo bash install_ugreen_leds_controller.sh --use-current-dir
 
 ### Scenario 4: Multiple Network Interfaces
 
-**Current State**: Running multiple `ugreen-netdevmon@` services
+**Current State**: Running multiple `ugreen-netdevmon@<iface>` per-interface services (v1.x or early v2.x)
+
+**What changes**: Since v2.0.6, the installer uses `ugreen-netdevmon-multi.service` which auto-detects all physical ethernet interfaces (`eth*`, `enp*`, `eno*`, `enx*`) and monitors the one with the highest active link speed. There is no interface selection prompt. Legacy `ugreen-netdevmon@<iface>` instances are **automatically stopped and removed** during reinstall — you do not need to remove them manually.
 
 **Migration**:
 
 ```bash
-# Stop all netdevmon services
-for svc in /etc/systemd/system/multi-user.target.wants/ugreen-netdevmon@*.service; do
-    if [ -e "$svc" ]; then
-        interface=$(basename "$svc" | sed 's/ugreen-netdevmon@\(.*\)\.service/\1/')
-        sudo systemctl stop ugreen-netdevmon@${interface}.service
-        sudo systemctl disable ugreen-netdevmon@${interface}.service
-    fi
-done
-
-# Run new installer (will ask which interface to use)
+# Simply run the new installer — it removes legacy per-interface services automatically
+cd /mnt/<POOL>/<DATASET>/<FOLDER>
 sudo bash install_ugreen_leds_controller.sh --use-current-dir
-
-# Manually enable additional interfaces if needed
-sudo systemctl enable ugreen-netdevmon@eth1
-sudo systemctl start ugreen-netdevmon@eth1
 ```
+
+**Result**: `ugreen-netdevmon-multi.service` is enabled and started. All previously running `ugreen-netdevmon@<iface>` instances are cleaned up automatically.
 
 ---
 
@@ -284,7 +278,7 @@ After migration, verify:
 - [ ] `/etc/ugreen-leds.conf` preserved with your settings
 - [ ] Services reference persistent directory paths
 - [ ] `ugreen-diskiomon.service` is running
-- [ ] `ugreen-netdevmon@<interface>.service` is running
+- [ ] `ugreen-netdevmon-multi.service` is running
 - [ ] Kernel module `led-ugreen` is loaded
 - [ ] LED devices visible in `/sys/class/leds/`
 - [ ] LEDs responding to disk activity
@@ -360,7 +354,7 @@ cat /etc/ugreen-leds.conf
 
 # Check service logs
 sudo journalctl -u ugreen-diskiomon.service -n 50
-sudo journalctl -u ugreen-netdevmon@*.service -n 50
+sudo journalctl -u ugreen-netdevmon-multi.service -n 50
 
 # Verify disk serial detection
 sudo /mnt/<POOL>/<PATH>/leds_controller/scripts/ugreen-probe-leds
@@ -383,7 +377,7 @@ sudo cp /etc/ugreen-leds.conf.backup /etc/ugreen-leds.conf
 
 # Restart services
 sudo systemctl restart ugreen-diskiomon.service
-sudo systemctl restart ugreen-netdevmon@*.service
+sudo systemctl restart ugreen-netdevmon-multi.service
 ```
 
 ---
@@ -396,9 +390,9 @@ If you need to revert to the old installation:
 
 ```bash
 sudo systemctl stop ugreen-diskiomon.service
-sudo systemctl stop ugreen-netdevmon@*.service
+sudo systemctl stop ugreen-netdevmon-multi.service
 sudo systemctl disable ugreen-diskiomon.service
-sudo systemctl disable ugreen-netdevmon@*.service
+sudo systemctl disable ugreen-netdevmon-multi.service
 ```
 
 ### Step 2: Restore Old Service Files
@@ -430,6 +424,7 @@ sudo cp /etc/ugreen-leds.conf.backup /etc/ugreen-leds.conf
 ```bash
 sudo systemctl enable ugreen-diskiomon.service
 sudo systemctl start ugreen-diskiomon.service
+# For v1.x rollback only — re-enable per-interface service
 sudo systemctl enable ugreen-netdevmon@<interface>
 sudo systemctl start ugreen-netdevmon@<interface>
 ```
